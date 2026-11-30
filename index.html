@@ -581,9 +581,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
     const repo = `
       <dl class="kv">
         <dt>Code status</dt><dd>${L('s', r.s)}</dd>
-        <dt>URL</dt><dd>${url ? `<a class="repo" href="${esc(url)}" target="_blank" rel="noopener">${hl(url)}</a>` : (r.u ? `<span class="repo">${esc(r.u)}</span>` : dash)}</dd>
         <dt>Found in</dt><dd>${r.us ? L('us', r.us) : dash}</dd>
-        <dt>Fork</dt><dd>${safeUrl(r.fk) ? `<a class="repo" href="${esc(r.fk)}" target="_blank" rel="noopener">${hl(r.fk.replace(/^https:\/\/github\.com\//, ''))}</a>` : (r.u ? L('fs', r.fs) : dash)}</dd>
       </dl>`;
     const inspected = r.rd !== undefined || r.rr !== undefined || r.rx !== undefined;
     const insp = inspected ? `
