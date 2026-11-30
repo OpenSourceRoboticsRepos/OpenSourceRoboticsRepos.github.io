@@ -181,7 +181,14 @@ dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .terms span { font-size: 12px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); }
 .affs { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
 
-.more { display: flex; justify-content: center; padding-top: 16px; }
+.pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 14px; }
+.pager .range { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.pager .pages { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.pager .pages button { min-width: 34px; padding: 5px 9px; font-variant-numeric: tabular-nums; }
+.pager .pages button[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; cursor: default; }
+.pager .pages button:disabled:not([aria-current]) { opacity: 0.4; cursor: default; }
+.pager .gap { color: var(--ink-3); padding: 0 2px; }
+.pager[hidden] { display: none; }
 .empty, .loading { padding: 40px 8px; color: var(--ink-2); text-align: center; }
 .empty b { color: var(--ink); }
 footer { color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--line); padding-block: 16px 28px; }
@@ -249,11 +256,21 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
         <option value="cit-desc">Most cited</option>
         <option value="title">Title A–Z</option>
       </select>
+      <label class="label" for="per" style="margin:0">Per page</label>
+      <select id="per">
+        <option value="10" selected>10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
       <button class="btn" id="copy" type="button">Copy DOIs</button>
     </div>
 
     <ol class="results" id="results"><li class="loading">Loading papers…</li></ol>
-    <div class="more"><button class="btn" id="more" type="button" hidden>Show more</button></div>
+    <nav class="pager" id="pager" aria-label="Result pages" hidden>
+      <span class="range" id="range"></span>
+      <div class="pages" id="pages"></div>
+    </nav>
   </main>
 </div>
 
@@ -293,7 +310,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
   ];
   const LABEL = Object.fromEntries(FACETS.map(f => [f.key, Object.fromEntries(f.vals)]));
   const TOGGLES = FACETS.filter(f => f.toggle).map(f => f.toggle);
-  const PAGE = 50;
+  const PER_PAGE = [10, 25, 50, 100];
 
   const $ = id => document.getElementById(id);
   const fmt = n => n.toLocaleString('en-US');
@@ -302,7 +319,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
 
   let DATA = [], YEARS = [];
   const state = {
-    q: '', tokens: [], yFrom: 0, yTo: 0, sort: 'year-desc', shown: PAGE,
+    q: '', tokens: [], yFrom: 0, yTo: 0, sort: 'year-desc', page: 1, per: PER_PAGE[0],
     sel: Object.fromEntries(FACETS.map(f => [f.key, new Set()])),
     tog: Object.fromEntries(TOGGLES.map(t => [t.key, false])),
     open: new Set(),
@@ -633,17 +650,34 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
     const list = $('results');
     if (!filtered.length) {
       list.innerHTML = `<li class="empty"><b>No papers match these filters.</b><br>Remove a filter above or clear them all.</li>`;
-      $('more').hidden = true;
+      $('pager').hidden = true;
       return;
     }
-    list.innerHTML = filtered.slice(0, state.shown).map(paperHtml).join('');
-    const left = filtered.length - state.shown;
-    $('more').hidden = left <= 0;
-    $('more').textContent = `Show ${fmt(Math.min(PAGE, left))} more (${fmt(left)} left)`;
+    const pages = Math.ceil(filtered.length / state.per);
+    state.page = Math.min(Math.max(1, state.page), pages);
+    const from = (state.page - 1) * state.per;
+    list.innerHTML = filtered.slice(from, from + state.per).map(paperHtml).join('');
+    renderPager(pages, from);
+  }
+
+  // Page numbers: first, last, and two on each side of the current page, with gaps as "…".
+  function renderPager(pages, from) {
+    const cur = state.page;
+    $('pager').hidden = false;
+    $('range').textContent = `${fmt(from + 1)}–${fmt(Math.min(from + state.per, filtered.length))} of ${fmt(filtered.length)}`;
+    const nums = [...new Set([1, cur - 2, cur - 1, cur, cur + 1, cur + 2, pages])].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+    const btn = (n, label, aria, dis) => `<button class="btn" type="button" data-page="${n}" aria-label="${aria}"${dis ? ' disabled' : ''}${n === cur && !label ? ' aria-current="page"' : ''}>${label || fmt(n)}</button>`;
+    let h = btn(cur - 1, '‹ Prev', 'Previous page', cur === 1);
+    nums.forEach((n, i) => {
+      if (i && n - nums[i - 1] > 1) h += '<span class="gap" aria-hidden="true">…</span>';
+      h += btn(n, '', `Page ${n}`, n === cur);
+    });
+    h += btn(cur + 1, 'Next ›', 'Next page', cur === pages);
+    $('pages').innerHTML = h;
   }
 
   function update({ keepShown = false } = {}) {
-    if (!keepShown) state.shown = PAGE;
+    if (!keepShown) state.page = 1;
     filtered = sortRows(DATA.filter(r => passes(r)));
     renderFacets();
     renderSummary();
@@ -690,7 +724,20 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
       chipActions[+b.dataset.chip]();
       syncYears(); update();
     });
-    $('more').addEventListener('click', () => { state.shown += PAGE; renderResults(); });
+    $('pages').addEventListener('click', e => {
+      const b = e.target.closest('[data-page]');
+      if (!b || b.disabled) return;
+      state.page = +b.dataset.page;
+      renderResults();
+      const tb = document.querySelector('.toolbar');
+      if (tb && tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ block: 'start' });
+    });
+    $('per').addEventListener('change', e => {
+      const first = (state.page - 1) * state.per;          // keep the first visible paper on screen
+      state.per = +e.target.value;
+      state.page = Math.floor(first / state.per) + 1;
+      renderResults();
+    });
     $('results').addEventListener('click', e => {
       const b = e.target.closest('.ttl');
       if (!b) return;
