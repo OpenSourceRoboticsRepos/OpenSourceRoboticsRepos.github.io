@@ -277,7 +277,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
 <footer>
   <div class="wrap">
     <p>Data: <span class="repo">code_available_2015_2026.csv</span> from the OSRR pipeline (IEEE Xplore records, ICRA and IROS 2015–2026, RA-L 2016–2026). Citation counts are as exported from IEEE Xplore.</p>
-    <p>Abstracts are not included here; follow the DOI or IEEE Xplore link of each paper. RA-L abstracts rarely carry links after mid-2022, so far fewer RA-L papers are detected from then on. Docker, ROS and pixi columns describe only the repositories that were downloaded and inspected. Forks are copies kept in the GitHub organization <a href="https://github.com/OpenSourceRoboticsRepos" target="_blank" rel="noopener">OpenSourceRoboticsRepos</a>, made on 2026-11-30 and 2026-12-01 and not kept in sync. A few repositories could not be copied (empty, or with no open license). Repositories linked from 2026-12-01 on (most found in the papers' arXiv versions) are forked but not downloaded, so their Docker, ROS and pixi fields are empty.</p>
+    <p>Abstracts are not included here; follow the DOI or IEEE Xplore link of each paper. RA-L abstracts rarely carry links after mid-2022, so far fewer RA-L papers are detected from then on. Docker, ROS and pixi columns describe only the repositories that were downloaded and inspected. Forks are copies kept in the GitHub organization <a href="https://github.com/OpenSourceRoboticsRepos" target="_blank" rel="noopener">OpenSourceRoboticsRepos</a>, made on 2026-11-30 and 2026-12-01 and not kept in sync. A few repositories could not be copied (empty, or with no open license). Repositories linked from 2026-12-01 on (most found in the papers' arXiv versions) are forked but not downloaded, so their Docker, ROS and pixi fields are empty. Links marked "GitHub search" are not given by the paper: the repository was found by searching GitHub for the paper's title and authors, and checked by hand.</p>
     <p>Page implemented by Claude (Anthropic), model Claude Opus 5.5 (<span class="repo">claude-opus-5-5</span>), following instructions from Enric Cervera · November 2026.</p>
   </div>
 </footer>
@@ -298,7 +298,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
   const FACETS = [
     { key: 'v', title: 'Venue', vals: VENUES.map(v => [v[0], v[1]]) },
     { key: 's', title: 'Code status', vals: [['available', 'Available'], ['promised', 'Promised'], ['data_only', 'Data only']] },
-    { key: 'us', title: 'Repository link', vals: [['abstract', 'In the abstract'], ['website', 'On the project website'], ['pdf', 'In the paper (PDF)'], ['', 'No link found']] },
+    { key: 'us', title: 'Repository link', vals: [['abstract', 'In the abstract'], ['website', 'On the project website'], ['pdf', 'In the paper (PDF)'], ['github_search', 'Found by GitHub search'], ['', 'No link found']] },
     // fs is derived in load(): forked if a fork exists, otherwise the clone status (cloned -> not_forked).
     { key: 'fs', title: 'Fork', vals: [['forked', 'Forked'], ['not_forked', 'Not forked'], ['not_cloned', 'Not forked (not downloaded)'], ['not_found', 'Repository not found'], ['invalid_url', 'Invalid URL'], ['not_attempted', 'Not attempted'], ['', 'No URL']] },
     { key: 'rd', title: 'Docker in README', vals: [['yes', 'Yes'], ['dependency', 'Only for a dependency'], ['planned', 'Planned'], ['no', 'No'], ['no_readme', 'No README'], ['', 'Not inspected']],
@@ -547,7 +547,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
     const out = [];
     const s = r.s;
     out.push(badge(s === 'available' ? 'good' : s === 'promised' ? 'warn' : '', s === 'available' ? 'Code available' : s === 'promised' ? 'Code promised' : 'Data only', 'Code status from the abstract'));
-    if (r.u) out.push(badge('', `Link: ${r.us === 'website' ? 'project website' : r.us === 'pdf' ? 'paper PDF' : 'abstract'}`, 'Where the repository URL was found'));
+    if (r.u) out.push(badge('', `Link: ${r.us === 'website' ? 'project website' : r.us === 'pdf' ? 'paper PDF' : r.us === 'github_search' ? 'GitHub search' : 'abstract'}`, r.us === 'github_search' ? 'Not given by the paper: a repository with the paper\'s title and an author, found by searching GitHub and checked by hand' : 'Where the repository URL was found'));
     else out.push(badge('', 'No link'));
     if (r.cs === 'not_found') out.push(badge('bad', 'Repo not found', 'Deleted, private, or a wrong URL'));
     else if (r.cs === 'invalid_url') out.push(badge('bad', 'Invalid URL'));
