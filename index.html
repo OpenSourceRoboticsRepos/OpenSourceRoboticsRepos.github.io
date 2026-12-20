@@ -493,7 +493,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
     }
     $('legend').innerHTML = VENUES.map(([k, lab, tok]) =>
       `<span><span class="sw" style="background:var(${tok})"></span>${lab} <span class="stat">${fmt(vt[k])}</span></span>`).join('') +
-      `<p class="hint">Candidate papers per year. Click a year to filter.</p>`;
+      `<p class="hint">Papers per year. Click a year to filter.</p>`;
 
     const host = $('chart');
     const W = Math.max(280, host.clientWidth || 700), H = 190;
@@ -538,7 +538,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
       s += `<g opacity="${inRange ? 1 : 0.28}">${g}</g>`;
       const lab = bw < 36 ? `'${String(yr).slice(2)}` : yr;
       s += `<text x="${cx}" y="${H - 6}" text-anchor="middle" ${inRange ? 'style="fill:var(--ink-2)"' : ''}>${lab}</text>`;
-      s += `<rect class="hit" data-year="${yr}" x="${m.l + bw * i}" y="${m.t}" width="${bw}" height="${ih}" tabindex="0" role="button" aria-label="${yr}: ${tot(yr)} candidate papers. Filter to this year."/>`;
+      s += `<rect class="hit" data-year="${yr}" x="${m.l + bw * i}" y="${m.t}" width="${bw}" height="${ih}" tabindex="0" role="button" aria-label="${yr}: ${tot(yr)} papers. Filter to this year."/>`;
     });
     // Keep hit targets above bars: draw them last by moving into a final group.
     let svg = host.querySelector('svg');
@@ -546,7 +546,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.setAttribute('preserveAspectRatio', 'none');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Candidate papers per year by venue');
+    svg.setAttribute('aria-label', 'Papers per year by venue');
     svg.innerHTML = s;
     // Hit rects were interleaved; move them to the end so hover tint sits under nothing important.
     svg.querySelectorAll('.hit').forEach(h => { svg.insertBefore(h, svg.firstChild); });
@@ -558,7 +558,7 @@ footer p { margin: 0 0 4px; max-width: 90ch; }
     const tip = $('tip');
     tip.innerHTML = `<div class="yr">${yr}</div>` +
       VENUES.map(([k, lab, tok]) => `<div class="row"><span><span class="sw" style="background:var(${tok})"></span>${lab}</span><span>${fmt(c[k])}</span></div>`).join('') +
-      `<div class="row" style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>Candidate papers</span><b>${fmt(VENUES.reduce((a, [k]) => a + c[k], 0))}</b></div>`;
+      `<div class="row" style="border-top:1px solid var(--line);margin-top:4px;padding-top:4px"><span>Papers</span><b>${fmt(VENUES.reduce((a, [k]) => a + c[k], 0))}</b></div>`;
     tip.hidden = false;
     const host = $('chart').getBoundingClientRect();
     const b = el.getBoundingClientRect();
